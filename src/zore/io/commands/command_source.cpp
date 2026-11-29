@@ -13,7 +13,7 @@ namespace zore::Command {
 
 	Source& Source::Default() {
 		static Source default_source([](std::string_view message, LogLevel level) -> bool {
-			Logger::Print(level, message);
+			Logger::Print(level, std::format("  {}", message));
 			return level != LogLevel::ERR;
 		});
 		return default_source;
