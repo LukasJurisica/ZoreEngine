@@ -5,7 +5,7 @@
 namespace zore {
 
 	template <typename T>
-	concept numeric = (std::integral<T> || std::floating_point<T>) && (!std::same_as<T, bool>);
+	concept numeric = (std::integral<T> || std::floating_point<T>);
 
 	template <typename T>
 	concept arithmetic = requires(T a, T b) {

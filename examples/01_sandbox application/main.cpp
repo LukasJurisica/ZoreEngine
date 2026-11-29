@@ -2,8 +2,8 @@
 #include <zore/io/file_manager.hpp>
 #include <zore/ui.hpp>
 #include <zore/debug.hpp>
-#include <zore/networking/http/client.hpp>
-#include "zore/command.hpp"
+
+#include <zore/math/vector/vec4.hpp>
 
 using namespace zore;
 
@@ -47,13 +47,6 @@ void DemoApplication::Run() {
 	RenderEngine::SetClearMode({ BufferType::COLOUR, BufferType::DEPTH });
 	RenderEngine::SetTopology(MeshTopology::TRIANGLE_STRIP);
 	RenderEngine::SetDepthTest(DepthTest::LESS);
-
-	{
-		using namespace net::http;
-		Client client("httpbin.org", Scheme::HTTP, 80);
-		Response response = client.Make(Request(Method::GET, "/ip"));
-		Logger::Log(response.GetBody());
-	}
 
 	m_panel_shader.SetSource("default_ui_panel.glsl").Compile();
 	m_text_shader.SetSource("default_ui_text.glsl").Compile();
