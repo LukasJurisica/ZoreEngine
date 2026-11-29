@@ -15,5 +15,5 @@ include(CPM)
 CPMAddPackage(
     NAME tlse
     GITHUB_REPOSITORY eduardsui/tlse
-    GIT_TAG 4ddb3ac
+    GIT_TAG 00e187f
 )

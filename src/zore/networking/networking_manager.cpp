@@ -16,8 +16,6 @@ namespace zore::net {
 		WSADATA wsa_data;
 		ENSURE(WSAStartup(MAKEWORD(2, 2), &wsa_data) == 0, "Failed to initialize Winsock.");
 		ENSURE(LOBYTE(wsa_data.wVersion) == 2 && HIBYTE(wsa_data.wVersion) == 2, "Version 2.2 of Winsock is not available.");
-#else
-		signal(SIGPIPE, SIG_IGN);
 #endif
 		tls_init();
 		s_initialized = true;

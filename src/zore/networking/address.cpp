@@ -3,6 +3,7 @@
 #include "zore/networking/socket.hpp"
 #include "zore/networking/http/client.hpp"
 #include "zore/utils/memory.hpp"
+#include "zore/utils/string.hpp"
 #include "zore/debug.hpp"
 
 #define sockaddr_ipv4(x) reinterpret_cast<sockaddr_in*>(x)
@@ -53,7 +54,20 @@ namespace zore::net {
 	}
 
 	Address::Address(const sockaddr_storage* storage) {
-		Init(Family::INVALID, storage);
+		const Family family = storage ? ConvertFamily(storage->ss_family) : Family::INVALID;
+		Init(family, storage);
+
+		switch (family) {
+		case Family::IPv4:
+			m_host_type = HostType::IPv4;
+			break;
+		case Family::IPv6:
+			m_host_type = HostType::IPv6;
+			break;
+		default:
+			m_host_type = HostType::NONE;
+			break;
+		}
 	}
 
 	void Address::Copy(const Address& other) {
@@ -111,10 +125,10 @@ namespace zore::net {
 
 	Address Address::Public() {
 		using namespace zore::net::http;
-		Client client("www.sfml-dev.org", Scheme::HTTP, 80);
-		Request request(Method::GET, "/ip-provider.php");
-		Response response = client.Make(request);
-		return Parse(response.GetBody(), 0);
+		Client client("httpbin.org", Scheme::HTTP);
+		Response response = client.Make(Request(Method::GET, "/ip"));
+		std::vector<std::string_view> tokens = String::SplitV(response.GetBody(), "\"");
+		return Parse(tokens.size() > 3 ? std::string(tokens[3]) : "", 0);
 	}
 
 	Address Address::Parse(const std::string& ip, uint16_t port) {
@@ -170,8 +184,14 @@ namespace zore::net {
 	}
 
 	int Address::GetFamily() const {
-		static constexpr int FAMILY_TO_AI_FAMILY[] = { AF_INET, AF_INET6 };
-		return FAMILY_TO_AI_FAMILY[static_cast<int>(m_family)];
+		switch (m_family) {
+		case Family::IPv4:
+			return AF_INET;
+		case Family::IPv6:
+			return AF_INET6;
+		default:
+			return AF_UNSPEC;
+		}
 	}
 
 	const sockaddr* Address::GetSockAddress() const {

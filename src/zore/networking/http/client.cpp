@@ -44,42 +44,40 @@ namespace zore::net::http {
 
 	Response Client::Make(Request request) {
 		Response response(request.GetMethod());
-		if (m_socket) {
 
-			request.SetField("Host", std::format("{}:{}", m_host, m_port), false);
-			request.SetField("Connection", m_connection == Connection::CLOSE ? "close" : "keep-alive");
-			std::string req = request.Build();
+		if (!m_socket) {
+			Logger::Error("HTTP request failed: Socket not connected or unavailable.");
+			return response;
+		}
 
-			Socket::Result result = m_socket->Send(req.data(), req.size());
+		request.SetField("Host", std::format("{}:{}", m_host, m_port), false);
+		request.SetField("Connection", m_connection == Connection::CLOSE ? "close" : "keep-alive");
+		std::string req = request.Build();
+
+		Socket::Result result = m_socket->Send(req.data(), req.size());
+		if (result.status != Socket::Status::DONE) {
+			Logger::Error("HTTP request failed: Failed to send request.");
+			return response;
+		}
+
+		std::array<char, MAX_RESPONSE_SIZE> buffer;
+		while (true) {
+			result = m_socket->Receive(buffer.data(), MAX_RESPONSE_SIZE);
+
 			if (result.status != Socket::Status::DONE) {
-				Logger::Error("HTTP request failed: Failed to send request");
+				if (result.status == Socket::Status::DISCONNECTED)
+					Logger::Error("HTTP request failed: Server disconnected, message incomplete.");
+				else if (result.status == Socket::Status::TIMED_OUT)
+					Logger::Error("HTTP request failed: Server timed out.");
+				else
+					Logger::Error("HTTP request failed: Failed to receive response.");
 				return response;
 			}
 
-			std::array<char, MAX_RESPONSE_SIZE> buffer;
-			while (true) {
-				const Socket::Result result = m_socket->Receive(buffer.data(), MAX_RESPONSE_SIZE);
-
-				if (result.status == Socket::Status::DONE) {
-					if (response.Append(buffer.data(), result.bytes_transferred))
-						return response;
-				}
-				else if (result.status == Socket::Status::DISCONNECTED) {
-					break;
-				}
-				else if (result.status == Socket::Status::TIMED_OUT) {
-					Logger::Error("HTTP request failed: Server timed out");
-					return response;
-				}
-				else {
-					Logger::Error("HTTP request failed: Failed to receive response");
-					return response;
-				}
-			}
-			return response;
+			Response::State state = response.Append(buffer.data(), result.bytes_transferred);
+			if (state == Response::State::COMPLETE || state == Response::State::ERROR)
+				return response;
 		}
-		Logger::Error("HTTP request failed: Socket not connected or unavailable");
-		return response;
 	}
 
 	void Client::Disconnect() {

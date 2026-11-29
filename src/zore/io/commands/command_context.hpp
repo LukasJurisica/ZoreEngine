@@ -1,5 +1,6 @@
 #pragma once
 
+#include "zore/io/commands/command_source.hpp"
 #include "zore/io/commands/argument_parser.hpp"
 #include "zore/structures/string_unordered_map.hpp"
 
@@ -11,7 +12,11 @@ namespace zore::Command {
 	
 	class Context {
 	public:
-		Context() = default;
+		Context(const Source& source = Source::Default()) : m_source(source) {}
+
+		const Source& Source() const {
+			return m_source;
+		}
 
 		void Set(std::string_view key, std::string_view value) {
 			m_values.emplace(std::string(key), value);
@@ -29,12 +34,8 @@ namespace zore::Command {
 			return m_values.contains(key);
 		}
 
-		std::string& Response() {
-			return m_response;
-		}
-
 	private:
 		zore::string_unordered_map<std::string_view> m_values;
-		std::string m_response;
+		const Command::Source& m_source;
 	};
 }

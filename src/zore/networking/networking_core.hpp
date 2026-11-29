@@ -19,6 +19,7 @@
 #define SOCK_NET_RESET            WSAENETRESET
 #define SOCK_NOT_CONNECTED        WSAENOTCONN
 #define SOCK_IS_CONNECTED         WSAEISCONN
+#define SOCK_INTERRUPTED          WSAEINTR
 
 
 #elif defined(PLATFORM_LINUX)
@@ -27,6 +28,10 @@
 #include <sys/time.h>
 #include <netdb.h>
 #include <errno.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <unistd.h>
 #define INVALID_SOCKET -1
 #define SOCKET_ERROR -1
 #define SOCK_CONNECTION_REFUSED   ECONNREFUSED
@@ -40,4 +45,5 @@
 #define SOCK_NET_RESET            ENETRESET
 #define SOCK_NOT_CONNECTED        ENOTCONN
 #define SOCK_IS_CONNECTED         EISCONN
+#define SOCK_INTERRUPTED          EINTR
 #endif

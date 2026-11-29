@@ -29,7 +29,7 @@ namespace zore {
 
 	void Shader::SetShaderVersion(int major, int minor, bool core) {
 		int version = ((major * 10) + minor) * 10;
-		s_version = "#version " + TOSTR(version) + (core ? " core\n" : " compatibility\n");
+		s_version = "#version " + std::to_string(version) + (core ? " core\n" : " compatibility\n");
 	}
 
 	void Shader::SetShaderFolder(std::string_view path) {

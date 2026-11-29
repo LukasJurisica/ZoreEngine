@@ -78,8 +78,5 @@ namespace zore::net::http {
 		LOOP_DETECTED                   = 508, // The server detected an infinite loop while processing the request.
 		NOT_EXTENDED                    = 510, // The server requires further extensions to fulfill the request.
 		NETWORK_AUTHENTICATION_REQUIRED = 511, // The client needs to authenticate to gain network access.
-
-		// 10xx: Custom codes.
-		INVALID_RESPONSE                = 1000 // Connection with server failed.
     };
 }

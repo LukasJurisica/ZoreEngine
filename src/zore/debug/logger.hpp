@@ -6,47 +6,39 @@
 #include <concepts>
 
 template<typename T>
-concept Loggable = requires(std::ostream & os, const T & value) {
+concept Loggable = requires(std::ostream& os, const T& value) {
 	{ os << value } -> std::same_as<std::ostream&>;
 };
 
 namespace zore {
 
-#define TOSTR std::to_string
-#define VEC2TOSTR(v) std::to_string(v.x) + " " + std::to_string(v.y)
-#define VEC3TOSTR(v) std::to_string(v.x) + " " + std::to_string(v.y) + " " + std::to_string(v.z)
-#define VEC4TOSTR(v) std::to_string(v.x) + " " + std::to_string(v.y) + " " + std::to_string(v.z) + " " + std::to_string(v.w)
-
 	class Logger {
 	public:
 		template<Loggable... Args>
-		static void Log(Args... args) {
+		static inline void Print(LogLevel level, Args... args) {
 			std::stringstream result;
 			((result << args << ' '), ...);
-			Console::Print(result.str(), Console::LogLevel::LOG);
+			Console::Print(result.str(), level);
 		}
 
 		template<Loggable... Args>
-		static void Info(Args... args) {
-#ifdef _DEBUG
-			std::stringstream result;
-			((result << args << ' '), ...);
-			Console::Print(result.str(), Console::LogLevel::INFO);
-#endif
+		static inline void Log(Args... args) {
+			Print(LogLevel::LOG, args...);
 		}
 
 		template<Loggable... Args>
-		static void Warn(Args... args) {
-			std::stringstream result;
-			((result << args << ' '), ...);
-			Console::Print(result.str(), Console::LogLevel::WARN);
+		static inline void Info(Args... args) {
+			Print(LogLevel::INFO, args...);
 		}
 
 		template<Loggable... Args>
-		static void Error(Args... args) {
-			std::stringstream result;
-			((result << args << ' '), ...);
-			Console::Print(result.str(), Console::LogLevel::ERR);
+		static inline void Warn(Args... args) {
+			Print(LogLevel::WARN, args...);
+		}
+
+		template<Loggable... Args>
+		static inline void Error(Args... args) {
+			Print(LogLevel::ERR, args...);
 		}
 	};
 }

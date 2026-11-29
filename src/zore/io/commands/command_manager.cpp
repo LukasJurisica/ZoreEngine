@@ -26,27 +26,27 @@ namespace zore::Command {
 		s_root.Unregister(name);
 	}
 
-	Result Manager::Evaluate(std::string_view command) {
+	bool Manager::Evaluate(std::string_view command, const Source& source) {
 		StringReader reader(command);
-		Context context;
+		Context context(source);
 		Node* node = Traverse(&s_root, reader, context);
 		if (node == nullptr)
-			return { std::format("Unknown command or invalid arguments: '{}'. Type '/help' for available commands.", command), false };
+			return source.Error(std::format("Unknown command or invalid arguments: '{}'. Type '/help' for available commands.", command));
 		else if (!reader.Remaining().empty())
-			return { std::format("Unexpected input after '/{}': '{}'.", node->Path(), reader.Remaining()), false };
+			return source.Error(std::format("Unexpected input after '/{}': '{}'.", node->Path(), reader.Remaining()));
 		else if (node->m_action) {
 			try {
 				node->m_action(context);
-				return { context.Response(), true };
+				return true;
 			}
 			catch (const std::exception& e) {
-				return { std::string(e.what()), false };
+				return source.Error(e.what());
 			}
 		}
 		else if (node->m_children.size() > 0)
-			return { std::format("Incomplete command. Type '/help {}' for usage.", node->Path()), false };
+			return source.Error(std::format("Incomplete command. Type '/help {}' for usage.", node->Path()));
 		else
-			return { "Command is incomplete: it has no action.", false };
+			return source.Error("Command is incomplete: it has no action.");
 	}
 
 	void Manager::Clear() {
@@ -71,13 +71,13 @@ namespace zore::Command {
 					return;
 				}
 
-				context.Response() = std::format("/{}: {}", selected->Path(), selected->m_description);
-				context.Response() += "\nUsage:";
+				context.Source().Message(LogLevel::LOG, std::format("/{}: {}", selected->Path(), selected->m_description));
+				context.Source().Message(LogLevel::LOG, "Usage:");
 
 				bool found_action = false;
 				auto print_usage = [&](auto&& self, const Node& node) -> void {
 					if (node.m_action) {
-						context.Response() += "\n  /" + node.Path();
+						context.Source().Message(LogLevel::LOG, "  /" + node.Path());
 						found_action = true;
 					}
 
@@ -87,7 +87,7 @@ namespace zore::Command {
 
 				print_usage(print_usage, *selected);
 				if (!found_action)
-					context.Response() += "  \nNo executable forms are registered.";
+					context.Source().Message(LogLevel::LOG, "  No executable forms are registered.");
 			}
 			catch (const ParseException& error) {
 				throw std::runtime_error("Invalid help query: " + std::string(error.what()));
@@ -95,13 +95,13 @@ namespace zore::Command {
 			}
 		}
 		else if (s_root.m_children.empty()) {
-			context.Response() = "No commands are registered.";
+			context.Source().Message(LogLevel::LOG, "No commands are registered.");
 		}
 		else {
-			context.Response() = "--- Available Commands ---";
+			context.Source().Message(LogLevel::LOG, "--- Available Commands ---");
 			for (auto& n : s_root.m_children)
-				context.Response() += "\n" + n->Target() + ": " + n->m_description;
-			context.Response() += "\nUse /help <command> for usage.";
+				context.Source().Message(LogLevel::LOG, std::format("  {}: {}", n->Target(), n->m_description));
+			context.Source().Message(LogLevel::LOG, "Use /help <command> for usage.");
 		}
 	}
 

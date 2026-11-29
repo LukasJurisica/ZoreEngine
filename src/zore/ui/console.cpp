@@ -11,7 +11,7 @@ namespace zore {
 
 	struct LogEntry {
 		std::string text;
-		Console::LogLevel level;
+		LogLevel level;
 	};
 
 	static char s_buffer[256];
@@ -107,17 +107,13 @@ namespace zore {
 			if (ImGui::InputText("Console", s_buffer, sizeof(s_buffer), input_text_flags, &TextEditCallback)) {
 				std::string command = std::string(s_buffer);
 				memset(s_buffer, 0, 256);
-				Console::Print("> " + command, Console::LogLevel::CMD);
+				Console::Print("> " + command, LogLevel::CMD);
 				if (s_history.size() == 0 || s_log_entries[s_history.back()].text != "> " + command)
 					s_history.push_back(s_log_entries.size() - 1);
 				s_history_pos = s_history.size();
 				s_scroll_to_bottom = true;
 				s_retain_focus = true;
-				Command::Result result = Command::Manager::Evaluate(command);
-				if (result.success)
-					Logger::Log(result.message);
-				else
-					Logger::Error(result.message);
+				Command::Manager::Evaluate(command);
 			}
 		}
 		ImGui::End();

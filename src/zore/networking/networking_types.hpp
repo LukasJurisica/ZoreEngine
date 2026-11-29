@@ -4,11 +4,12 @@
 #include "zore/platform.hpp"
 
 #if defined(PLATFORM_WINDOWS)
-typedef uintptr_t socket_t;
-typedef int sockaddr_length_t;
+using socket_t = uintptr_t;
+using sockaddr_length_t = int;
 #elif defined(PLATFORM_LINUX)
-typedef int socket_t;
-typedef int sockaddr_length_t;
+#include <sys/socket.h>
+using socket_t = int;
+using sockaddr_length_t = socklen_t;
 #endif
 
 struct sockaddr_storage;
