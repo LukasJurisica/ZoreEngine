@@ -10,3 +10,5 @@ CPMAddPackage(
     GITHUB_REPOSITORY wolfpld/tracy
     GIT_TAG 3601576
 )
+
+set_target_properties(TracyClient PROPERTIES FOLDER "ZORE_ENGINE_LIBRARIES")

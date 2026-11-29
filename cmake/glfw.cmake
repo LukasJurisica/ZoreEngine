@@ -15,3 +15,5 @@ CPMAddPackage(
     GITHUB_REPOSITORY glfw/glfw
     GIT_TAG b35641f
 )
+
+set_target_properties(glfw update_mappings PROPERTIES FOLDER "ZORE_ENGINE_LIBRARIES/GLFW3")
