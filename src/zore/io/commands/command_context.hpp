@@ -34,6 +34,10 @@ namespace zore::Command {
 			return m_values.contains(key);
 		}
 
+		inline void Fail(const std::string& message = "") {
+			throw std::runtime_error(message);
+		}
+
 	private:
 		zore::string_unordered_map<std::string_view> m_values;
 		const Command::Source& m_source;

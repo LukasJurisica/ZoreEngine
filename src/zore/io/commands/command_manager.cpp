@@ -31,22 +31,22 @@ namespace zore::Command {
 		Context context(source);
 		Node* node = Traverse(&s_root, reader, context);
 		if (node == nullptr)
-			return source.Error(std::format("Unknown command or invalid arguments: '{}'. Type '/help' for available commands.", command));
+			return source.Error(std::format("  Unknown command or invalid arguments: '{}'. Type '/help' for available commands.", command));
 		else if (!reader.Remaining().empty())
-			return source.Error(std::format("Unexpected input after '/{}': '{}'.", node->Path(), reader.Remaining()));
+			return source.Error(std::format("  Unexpected input after '/{}': '{}'.", node->Path(), reader.Remaining()));
 		else if (node->m_action) {
 			try {
 				node->m_action(context);
 				return true;
 			}
 			catch (const std::exception& e) {
-				return source.Error(e.what());
+				return source.Error(std::format("  Command failed: {}", e.what()));
 			}
 		}
 		else if (node->m_children.size() > 0)
-			return source.Error(std::format("Incomplete command. Type '/help {}' for usage.", node->Path()));
+			return source.Error(std::format("  Incomplete command. Type '/help {}' for usage.", node->Path()));
 		else
-			return source.Error("Command is incomplete: it has no action.");
+			return source.Error("  Command is incomplete: it has no action.");
 	}
 
 	void Manager::Clear() {
