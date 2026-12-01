@@ -117,6 +117,11 @@ namespace zore {
 			return m_data[offset];
 		}
 
+		void clear() {
+			m_data.clear();
+			m_free_regions.clear();
+		}
+
 	private:
 		S grow(S size) {
 			S offset = static_cast<S>(m_data.size());
