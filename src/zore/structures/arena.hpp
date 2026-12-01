@@ -27,6 +27,21 @@ namespace zore {
 			}
 		}
 
+		arena(arena&& other) noexcept {
+			move(other);
+		}
+
+		arena& operator=(arena&& other) noexcept {
+			if (this != &other)
+				move(other);
+			return *this;
+		}
+
+		void move(arena& other) {
+			m_data = std::move(other.m_data);
+			m_free_regions = std::move(other.m_free_regions);
+		}
+
 		arena(const arena&) = delete;
 		arena& operator=(const arena&) = delete;
 		~arena() = default;
