@@ -122,6 +122,18 @@ namespace zore {
 			m_free_regions.clear();
 		}
 
+		T* data() {
+			return m_data.data();
+		}
+
+		const T* data() const {
+			return m_data.data();
+		}
+
+		S size() const {
+			return static_cast<S>(m_data.size());
+		}
+
 	private:
 		S grow(S size) {
 			S offset = static_cast<S>(m_data.size());
