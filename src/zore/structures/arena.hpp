@@ -133,6 +133,22 @@ namespace zore {
 		S size() const {
 			return static_cast<S>(m_data.size());
 		}
+		
+		std::vector<T>& raw_vector() {
+			return m_data;
+		}
+
+		const std::vector<T>& raw_vector() const {
+			return m_data;
+		}
+
+		std::vector<region>& free_regions() {
+			return m_free_regions;
+		}
+
+		const std::vector<region>& free_regions() const {
+			return m_free_regions;
+		}
 
 	private:
 		S grow(S size) {
