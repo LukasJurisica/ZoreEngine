@@ -1,4 +1,5 @@
 #pragma once
+#include "zore/utils/concepts.hpp"
 #include <string>
 #include <vector>
 #include <cctype>
@@ -255,9 +256,15 @@ namespace zore {
 			s.append(width - s.size(), pad);
 		}
 
-		template <typename T>
+		template <std::integral T>
 		static inline bool Parse(std::string_view s, T* result, int base = 10) {
 			auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), *result, base);
+			return (ec == std::errc()) && (ptr == s.data() + s.size());
+		}
+
+		template <std::floating_point T>
+		static inline bool Parse(std::string_view s, T* result) {
+			auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), *result);
 			return (ec == std::errc()) && (ptr == s.data() + s.size());
 		}
 
