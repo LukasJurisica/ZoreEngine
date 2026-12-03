@@ -256,9 +256,9 @@ namespace zore {
 		}
 
 		template <typename T>
-		static inline bool Parse(std::string_view s, T* result) {
-			auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), *result);
-			return ec == std::errc();
+		static inline bool Parse(std::string_view s, T* result, int base = 10) {
+			auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), *result, base);
+			return (ec == std::errc()) && (ptr == s.data() + s.size());
 		}
 
 		static inline constexpr uint64_t Hash(std::string_view s) {

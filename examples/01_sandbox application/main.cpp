@@ -3,8 +3,6 @@
 #include <zore/ui.hpp>
 #include <zore/debug.hpp>
 
-#include <zore/math/vector/vec4.hpp>
-
 using namespace zore;
 
 static bool s_display_console = false;

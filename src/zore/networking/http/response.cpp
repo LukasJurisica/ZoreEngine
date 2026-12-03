@@ -1,7 +1,6 @@
 #include "zore/networking/http/response.hpp"
 #include "zore/utils/string.hpp"
 #include "zore/debug.hpp"
-#include <charconv>
 
 namespace zore::net::http {
 
@@ -32,13 +31,6 @@ namespace zore::net::http {
 			return it->second;
 		static const std::string EMPTY;
 		return EMPTY;
-	}
-
-	bool Response::ParseSize(std::string_view value, size_t& size, int base) {
-		if (value.empty())
-			return false;
-		const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), size, base);
-		return error == std::errc() && end == value.data() + value.size();
 	}
 
 	void Response::ParseFields() {
@@ -72,7 +64,7 @@ namespace zore::net::http {
 		if (!(status_line.starts_with("HTTP/1.0 ") || status_line.starts_with("HTTP/1.1 ")) || (status_line.size() > 12 && status_line[12] != ' '))
 			return Fail("Invalid status line");
 		size_t code = 0;
-		if (!ParseSize(status_line.substr(9, 3), code) || code < 100 || code > 599)
+		if (!String::Parse(status_line.substr(9, 3), &code) || code < 100 || code > 599)
 			return Fail("Invalid status code");
 		m_status = static_cast<Status>(code);
 		m_pending.erase(0, status_end + 2);
@@ -100,7 +92,7 @@ namespace zore::net::http {
 				Logger::Log("CHUNKED");
 			}
 			else if (length != m_fields.end()) {
-				if (!ParseSize(length->second, m_remaining))
+				if (!String::Parse(length->second, &m_remaining))
 					return Fail("Invalid Content-Length value");
 				m_state = m_remaining == 0 ? State::COMPLETE : State::FIXED_BODY;
 			}
@@ -125,7 +117,7 @@ namespace zore::net::http {
 				size_t end = m_pending.find("\r\n");
 				if (end == std::string::npos)
 					return;
-				if (!ParseSize(std::string_view(m_pending).substr(0, end), m_remaining, 16))
+				if (!String::Parse(std::string_view(m_pending).substr(0, end), &m_remaining, 16))
 					return Fail("Invalid chunk size");
 				
 				if (m_remaining == 0) {

@@ -5,7 +5,6 @@
 #endif
 #include "zore/io/commands/parse_exception.hpp"
 #include "zore/utils/String.hpp"
-#include <charconv>
 
 namespace zore::Command {
 
@@ -13,12 +12,11 @@ namespace zore::Command {
     //	Argument Parser
     //========================================================================
 
-    template <numeric T>
+    template <arithmetic T>
     struct ArgumentParser<T> {
         static T Parse(std::string_view token) {
             T result{};
-            const auto parsed = std::from_chars(token.data(), token.data() + token.size(), result);
-            if (parsed.ec != std::errc{} || parsed.ptr != token.data() + token.size())
+            if (!String::Parse(token, &result))
                 throw ParseException("Expected a representable number");
             return result;
         }
