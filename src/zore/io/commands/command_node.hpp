@@ -35,13 +35,14 @@ namespace zore::Command {
 
 		Node* Insert(std::string_view name, Type type, bool greedy = false);
 		Node* GetChild(std::string_view name);
+		const std::string& GetDescription() const;
 
 	private:
 		bool HasArgument() const;
 
 	private:
 		std::string m_name;
-		std::string m_description = "This command has no description";
+		std::string m_description;
 		std::vector<unique_pointer<Node>> m_children;
 		Node* m_parent;
 		Action m_action = nullptr;

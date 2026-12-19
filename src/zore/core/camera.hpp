@@ -1,6 +1,6 @@
 #pragma once
 
-#include "zore/math/vector/vec2.hpp"
+#include "zore/math/aabb.hpp"
 #include "zore/math/matrix/mat4.hpp"
 
 namespace zore {
@@ -21,14 +21,16 @@ namespace zore {
 		const zm::vec2& SetAspectRatio(float aspect_ratio);
 		const zm::vec2& SetHeight(float height);
 
-		bool TestPoint(zm::vec2 point) const;
-		bool TestAABB(zm::vec2 min, const zm::vec2& size) const;
+		bool TestPoint(const zm::vec2& point) const;
+		bool TestAABB(const zm::aabb<2>& aabb) const;
 
 		const zm::vec2& GetPosition() const;
 		const zm::vec2& GetScale() const;
 		float GetHeight() const;
+		zm::vec2 GetScreenSpaceTranslation(const zm::vec2& offset) const;
+		zm::vec2 GetScreenSpacePosition(const zm::vec2& coordinate) const;
 		zm::vec2 GetWorldSpaceTranslation(const zm::vec2& offset) const;
-		zm::vec2 GetWorldSpacePosition(zm::vec2 coordinate) const;
+		zm::vec2 GetWorldSpacePosition(const zm::vec2& coordinate) const;
 
 	private:
 		const zm::vec2& UpdateProjection();

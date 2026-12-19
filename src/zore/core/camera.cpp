@@ -39,15 +39,12 @@ namespace zore {
 		return UpdateProjection();
 	}
 
-	bool Camera2D::TestPoint(zm::vec2 point) const {
-		point -= m_position;
-		return (point.x >= -m_width && point.x <= m_width && point.y >= -m_height && point.y <= m_height);
+	bool Camera2D::TestPoint(const zm::vec2& point) const {
+		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).contains(point);
 	}
 
-	bool Camera2D::TestAABB(zm::vec2 min, const zm::vec2& size) const {
-		min -= m_position;
-		const zm::vec2 max = min + size;
-		return (min.x <= m_width && -m_width <= max.x && min.y <= m_height && -m_height <= max.y);
+	bool Camera2D::TestAABB(const zm::aabb<2>& aabb) const {
+		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).intersects(aabb);
 	}
 
 	const zm::vec2& Camera2D::GetPosition() const {
@@ -62,13 +59,22 @@ namespace zore {
 		return m_height;
 	}
 
-	zm::vec2 Camera2D::GetWorldSpaceTranslation(const zm::vec2& offset) const {
-		return (offset / static_cast<float>(Window::GetSize().y)) * m_height;
+	zm::vec2 Camera2D::GetScreenSpaceTranslation(const zm::vec2& offset) const {
+		const float scale = static_cast<float>(Window::GetSize().y) / m_height;
+		return zm::vec2(offset.x, -offset.y) * scale;
 	}
 
-	zm::vec2 Camera2D::GetWorldSpacePosition(zm::vec2 coordinate) const {
-		coordinate -= zm::vec2(Window::GetSize()) / 2.f;
-		return m_position + GetWorldSpaceTranslation({ coordinate.x, -coordinate.y });
+	zm::vec2 Camera2D::GetScreenSpacePosition(const zm::vec2& coordinate) const {
+		return zm::vec2(Window::GetSize()) / 2.f + GetScreenSpaceTranslation(coordinate - m_position);
+	}
+
+	zm::vec2 Camera2D::GetWorldSpaceTranslation(const zm::vec2& offset) const {
+		const float scale = m_height / static_cast<float>(Window::GetSize().y);
+		return zm::vec2(offset.x, -offset.y) * scale;
+	}
+
+	zm::vec2 Camera2D::GetWorldSpacePosition(const zm::vec2& coordinate) const {
+		return m_position + GetWorldSpaceTranslation(coordinate - zm::vec2(Window::GetSize()) / 2.f);
 	}
 
 	const zm::vec2& Camera2D::UpdateProjection() {

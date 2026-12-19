@@ -30,7 +30,6 @@ DemoApplication::DemoApplication(const LaunchOptions& options) : Application(opt
 	action_map.Register(ActionMap::Source::KEYBOARD, KEY_ESCAPE, true, false, [](bool start) {
 		s_display_console = !s_display_console;
 		});
-
 	action_map.Register(ActionMap::Source::KEYBOARD, KEY_F8, true, false, &DemoApplication::ReloadShaders, this);
 }
 

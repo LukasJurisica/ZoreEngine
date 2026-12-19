@@ -71,7 +71,7 @@ namespace zore::Command {
 					return;
 				}
 
-				context.Source().Message(LogLevel::LOG, std::format("/{}: {}", selected->Path(), selected->m_description));
+				context.Source().Message(LogLevel::LOG, std::format("/{}: {}", selected->Path(), selected->GetDescription()));
 				context.Source().Message(LogLevel::LOG, "Usage:");
 
 				bool found_action = false;

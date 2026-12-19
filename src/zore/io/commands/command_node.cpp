@@ -88,6 +88,16 @@ namespace zore::Command {
 		return nullptr;
 	}
 
+	const std::string& Node::GetDescription() const {
+		if (String::TrimV(m_description).empty()) {
+			if (m_children.size() == 1)
+				return m_children[0]->GetDescription();
+			static const std::string default_description = "This command has no description";
+			return default_description;
+		}
+		return m_description;
+	}
+
 	bool Node::HasArgument() const {
 		return m_children.size() > 0 && m_children.back()->m_type == Type::ARGUMENT;
 	}
