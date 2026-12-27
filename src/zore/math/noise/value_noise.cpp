@@ -1,6 +1,6 @@
+#include "zore/math.hpp"
 #include "zore/math/noise/value_noise.hpp"
 #include "zore/math/noise/white_noise.hpp"
-#include "zore/math/math.hpp"
 
 namespace zm {
 

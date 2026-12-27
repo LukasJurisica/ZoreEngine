@@ -1,6 +1,6 @@
 #include "zore/core/camera.hpp"
 #include "zore/devices/window.hpp"
-#include "zore/math/math.hpp"
+#include "zore/math.hpp"
 
 namespace zore {
 

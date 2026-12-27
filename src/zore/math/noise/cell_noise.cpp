@@ -1,6 +1,6 @@
+#include "zore/math.hpp"
 #include "zore/math/noise/cell_noise.hpp"
 #include "zore/math/noise/white_noise.hpp"
-#include "zore/math/math.hpp"
 #include "zore/debug.hpp"
 
 namespace zm {

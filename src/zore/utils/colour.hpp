@@ -1,7 +1,7 @@
 #pragma once
 
 #include "zore/utils/sized_integer.hpp"
-#include "zore/math/math.hpp"
+#include "zore/math.hpp"
 #include "zore/math/vector/vec3.hpp"
 #include "zore/math/vector/vec4.hpp"
 #include <string_view>

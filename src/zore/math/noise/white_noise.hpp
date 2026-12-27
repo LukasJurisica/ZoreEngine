@@ -2,7 +2,7 @@
 
 #include "zore/math/vector.hpp"
 #include "zore/math/simd.hpp"
-#include "zore/math/math.hpp"
+#include "zore/math.hpp"
 
 namespace zm {
 

@@ -1,5 +1,5 @@
 #include "zore/ui/style.hpp"
-#include "zore/math/math.hpp"
+#include "zore/math.hpp"
 #include "zore/structures/string_unordered_map.hpp"
 #include "zore/debug.hpp"
 

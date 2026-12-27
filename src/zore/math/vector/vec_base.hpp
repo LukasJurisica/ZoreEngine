@@ -1,6 +1,6 @@
 #pragma once
 
-#include "zore/math/math.hpp"
+#include "zore/math.hpp"
 #include "zore/platform.hpp"
 #include <ostream>
 
