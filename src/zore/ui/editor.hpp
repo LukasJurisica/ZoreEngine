@@ -1,5 +1,7 @@
 #pragma once
 
+#include "zore/math/vector/vec2.hpp"
+
 struct ImGuiIO;
 
 namespace zore {
@@ -18,5 +20,6 @@ namespace zore {
 		static bool WantsMouse();
 		static bool WantsKeyboard();
 		static bool DynamicViewportsEnabled();
+		static zm::vec2 GetWindowOffset();
 	};
 }

@@ -8,36 +8,65 @@ namespace zm {
 	class aabb {
 	public:
 		aabb() : min(0), max(0) {}
-		aabb(const zm::vec_base<TYPE, DIMS>& min, const zm::vec_base<TYPE, DIMS>& max) : min(min), max(max) {}
+		aabb(const zm::vec_base<TYPE, DIMS>& point) : min(point), max(point) {}
+		aabb(const zm::vec_base<TYPE, DIMS>& a, const zm::vec_base<TYPE, DIMS>& b) : min(zm::Min(a, b)), max(zm::Max(a, b)) {}
 
-		bool contains(const zm::vec_base<TYPE, DIMS>& point) const {
+		bool Contains(const zm::vec_base<TYPE, DIMS>& point) const {
 			for (int i = 0; i < DIMS; i++)
 				if (point[i] < min[i] || point[i] > max[i])
 					return false;
 			return true;
 		}
 
-		bool contains(const aabb& other) const {
+		bool Contains(const aabb& other) const {
 			for (int i = 0; i < DIMS; i++)
 				if (other.min[i] < min[i] || other.max[i] > max[i])
 					return false;
 			return true;
 		}
 
-		bool intersects(const aabb& other) const {
+		bool Intersects(const aabb& other) const {
 			for (int i = 0; i < DIMS; i++)
 				if (max[i] < other.min[i] || min[i] > other.max[i])
 					return false;
 			return true;
 		}
 
-	private:
+		void Expand(const TYPE amount) {
+			min -= amount;
+			max += amount;
+		}
+
+		void Expand(const zm::vec_base<TYPE, DIMS>& amount) {
+			min -= amount;
+			max += amount;
+		}
+
+		void Extend(const zm::vec_base<TYPE, DIMS>& point) {
+			min = zm::Min(min, point);
+			max = zm::Max(max, point);
+		}
+
+		void Extend(const aabb& other) {
+			min = zm::Min(min, other.min);
+			max = zm::Max(max, other.max);
+		}
+
+		zm::vec_base<TYPE, DIMS> Size() const {
+			return max - min;
+		}
+
+		zm::vec_base<TYPE, DIMS> Centre() const {
+			return (min + max) * 0.5f;
+		}
+
+	public:
 		zm::vec_base <TYPE, DIMS> min;
 		zm::vec_base <TYPE, DIMS> max;
 	};
 
 	template <int DIMS, typename TYPE = float>
-	aabb<DIMS, TYPE> intersection(const aabb<DIMS, TYPE>& a, const aabb<DIMS, TYPE>& b) {
+	aabb<DIMS, TYPE> Intersection(const aabb<DIMS, TYPE>& a, const aabb<DIMS, TYPE>& b) {
 		zm::vec_base<TYPE, DIMS> min;
 		zm::vec_base<TYPE, DIMS> max;
 

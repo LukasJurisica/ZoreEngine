@@ -59,7 +59,7 @@ namespace zore {
 		void SetNearFarPlanes(float near_dist, float far_dist);
 
 		virtual bool TestPoint(const zm::vec3& point) const = 0;
-		virtual bool TestAABB(const zm::vec3& min, const zm::vec3& size) const = 0;
+		virtual bool TestAABB(const zm::aabb<3>& aabb) const = 0;
 
 		const zm::mat4& GetProjection() const;
 		const zm::mat4& GetView() const;
@@ -99,7 +99,7 @@ namespace zore {
 
 		void SetFOV(float fov);
 		bool TestPoint(const zm::vec3& point) const override;
-		bool TestAABB(const zm::vec3& min, const zm::vec3& size) const override;
+		bool TestAABB(const zm::aabb<3>& aabb) const override;
 
 	private:
 		void UpdateProjectionMatrix() override;
@@ -121,7 +121,7 @@ namespace zore {
 
 		void SetHeight(float height);
 		bool TestPoint(const zm::vec3& point) const override;
-		bool TestAABB(const zm::vec3& min, const zm::vec3& size) const override;
+		bool TestAABB(const zm::aabb<3>& aabb) const override;
 
 	private:
 		void UpdateProjectionMatrix() override;

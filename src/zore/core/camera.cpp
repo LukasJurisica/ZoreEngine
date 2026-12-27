@@ -40,11 +40,11 @@ namespace zore {
 	}
 
 	bool Camera2D::TestPoint(const zm::vec2& point) const {
-		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).contains(point);
+		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).Contains(point);
 	}
 
 	bool Camera2D::TestAABB(const zm::aabb<2>& aabb) const {
-		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).intersects(aabb);
+		return zm::aabb<2>({-m_width, -m_height}, {m_width, m_height}).Intersects(aabb);
 	}
 
 	const zm::vec2& Camera2D::GetPosition() const {
@@ -197,9 +197,10 @@ namespace zore {
 		return true;
 	}
 
-	bool PerspectiveCamera::TestAABB(const zm::vec3& min, const zm::vec3& size) const {
+	bool PerspectiveCamera::TestAABB(const zm::aabb<3>& aabb) const {
+		zm::vec3 size = aabb.Size();
 		for (const zm::vec3& frustum_plane : m_frustum_plane_normals) {
-			zm::vec3 vector = min;
+			zm::vec3 vector = aabb.min;
 			for (int j = 0; j < 3; j++) {
 				if (frustum_plane[j] > 0)
 					vector[j] += size[j];
@@ -249,11 +250,11 @@ namespace zore {
 	}
 
 	bool OrthographicCamera::TestPoint(const zm::vec3& point) const {
-		return true;
+		return zm::aabb<3>({ -m_frustum_width, -m_frustum_height, m_near_dist }, { m_frustum_width, m_frustum_height, m_far_dist }).Contains(point);
 	}
 
-	bool OrthographicCamera::TestAABB(const zm::vec3& min, const zm::vec3& size) const {
-		return true;
+	bool OrthographicCamera::TestAABB(const zm::aabb<3>& aabb) const {
+		return zm::aabb<3>({-m_frustum_width, -m_frustum_height, m_near_dist}, {m_frustum_width, m_frustum_height, m_far_dist}).Intersects(aabb);
 	}
 
 	void OrthographicCamera::UpdateProjectionMatrix() {

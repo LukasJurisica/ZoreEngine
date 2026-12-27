@@ -82,4 +82,8 @@ namespace zore {
 	bool Editor::DynamicViewportsEnabled() {
 		return io && (io->ConfigFlags & ImGuiConfigFlags_ViewportsEnable);
 	}
+
+	zm::vec2 Editor::GetWindowOffset() {
+		return zm::vec2(Editor::DynamicViewportsEnabled() ? Window::GetPosition() : 0.f);
+	}
 }
