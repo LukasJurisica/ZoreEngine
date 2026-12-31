@@ -54,28 +54,34 @@ namespace zore {
 		m_active = value;
 	}
 
-	bool ActionMap::OnButtonPress(const ButtonPressedEvent& e) {
-		return HandleEvent(Source::INTERNAL, e.uuid, true);
+	void ActionMap::OnButtonPress(const ButtonPressedEvent& e) {
+		if (HandleEvent(Source::INTERNAL, e.uuid, true))
+			e.Consume();
 	}
 
-	bool ActionMap::OnButtonRelease(const ButtonReleasedEvent& e) {
-		return HandleEvent(Source::INTERNAL, e.uuid, false);
+	void ActionMap::OnButtonRelease(const ButtonReleasedEvent& e) {
+		if (HandleEvent(Source::INTERNAL, e.uuid, false))
+			e.Consume();
 	}
 
-	bool ActionMap::OnKeyPress(const KeyPressedEvent& e) {
-		return HandleEvent(Source::KEYBOARD, e.key, true);
+	void ActionMap::OnKeyPress(const KeyPressedEvent& e) {
+		if (HandleEvent(Source::KEYBOARD, e.key, true))
+			e.Consume();
 	}
 
-	bool ActionMap::OnKeyRelease(const KeyReleasedEvent& e) {
-		return HandleEvent(Source::KEYBOARD, e.key, false);
+	void ActionMap::OnKeyRelease(const KeyReleasedEvent& e) {
+		if (HandleEvent(Source::KEYBOARD, e.key, false))
+			e.Consume();
 	}
 
-	bool ActionMap::OnMousePress(const MousePressedEvent& e) {
-		return HandleEvent(Source::MOUSE, e.button, true);
+	void ActionMap::OnMousePress(const MousePressedEvent& e) {
+		if (HandleEvent(Source::MOUSE, e.button, true))
+			e.Consume();
 	}
 
-	bool ActionMap::OnMouseRelease(const MouseReleasedEvent& e) {
-		return HandleEvent(Source::MOUSE, e.button, false);
+	void ActionMap::OnMouseRelease(const MouseReleasedEvent& e) {
+		if (HandleEvent(Source::MOUSE, e.button, false))
+			e.Consume();
 	}
 
 	bool ActionMap::HandleEvent(Source source, uint32_t code, bool start) const {

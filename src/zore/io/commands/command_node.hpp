@@ -18,7 +18,7 @@ namespace zore::Command {
 		using Action = void(*)(Context&);
 
 	public:
-		Node(std::string_view name, Node* parent, Type type, bool greedy);
+		Node(std::string_view name, Node* parent, Type type, bool greedy, std::string_view default_value);
 		Node(const Node&) = delete;
 		Node& operator=(const Node&) = delete;
 		Node(Node&& other) = delete;
@@ -26,14 +26,14 @@ namespace zore::Command {
 		~Node() = default;
 
 		Node& Literal(std::string_view name);
-		Node& Argument(std::string_view name, bool greedy = false);
+		Node& Argument(std::string_view name, bool greedy = false, std::string_view default_value = "");
 		Node& Unregister(std::string_view name);
 		Node& Description(std::string description);
 		Node& Executes(Action action);
 		std::string Path() const;
 		std::string Target() const;
 
-		Node* Insert(std::string_view name, Type type, bool greedy = false);
+		Node* Insert(std::string_view name, Type type, bool greedy = false, std::string_view default_value = "");
 		Node* GetChild(std::string_view name);
 		const std::string& GetDescription() const;
 
@@ -43,6 +43,7 @@ namespace zore::Command {
 	private:
 		std::string m_name;
 		std::string m_description;
+		std::string m_default_value;
 		std::vector<unique_pointer<Node>> m_children;
 		Node* m_parent;
 		Action m_action = nullptr;

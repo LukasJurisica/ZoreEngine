@@ -19,31 +19,31 @@ namespace zore::UI {
 			event::MultiHandler::Get().Register(&OnWindowResize, 100);
 		}
 
-		static bool OnMouseMove(const MouseMovedEvent& event) {
+		static void OnMouseMove(const MouseMovedEvent& event) {
 			if (s_active_layer)
 				s_active_layer->HandleMouseMove(static_cast<int32_t>(event.x), static_cast<int32_t>(event.y));
-			return false;
 		}
 
-		static bool OnMousePress(const MousePressedEvent& event) {
-			if (!s_active_layer) return false;
-			const Element::ID id = s_active_layer->HandleMousePress(static_cast<uint32_t>(event.button));
-			if (id == uint32_max) return false;
-			event::Manager::Dispatch(ButtonPressedEvent(id));
-			return true;
+		static void OnMousePress(const MousePressedEvent& event) {
+			if (!s_active_layer)
+				return;
+			if (const Element::ID id = s_active_layer->HandleMousePress(static_cast<uint32_t>(event.button)); id != uint32_max) {
+				event::Manager::Dispatch(ButtonPressedEvent(id));
+				event.Consume();
+			}
 		}
 
-		static bool OnMouseRelease(const MouseReleasedEvent& event) {
-			if (!s_active_layer) return false;
-			const Element::ID id = s_active_layer->HandleMouseRelease(static_cast<uint32_t>(event.button));
-			if (id == uint32_max) return false;
-			event::Manager::Dispatch(ButtonReleasedEvent(id));
-			return true;
+		static void OnMouseRelease(const MouseReleasedEvent& event) {
+			if (!s_active_layer)
+				return;
+			if (const Element::ID id = s_active_layer->HandleMouseRelease(static_cast<uint32_t>(event.button)); id != uint32_max) {
+				event::Manager::Dispatch(ButtonReleasedEvent(id));
+				event.Consume();
+			}
 		}
 
-		static bool OnWindowResize(const WindowResizedEvent& event) {
+		static void OnWindowResize(const WindowResizedEvent& event) {
 			Manager::Resize(static_cast<uint32_t>(event.width), static_cast<uint32_t>(event.height));
-			return false;
 		}
 	};
 

@@ -3,7 +3,7 @@
 
 namespace zore::Command {
 
-	static Node s_root("root_node", nullptr, Node::Type::ROOT, false);
+	static Node s_root("root_node", nullptr, Node::Type::ROOT, false, "");
 
 	//========================================================================
 	//	Command Manager
@@ -30,11 +30,21 @@ namespace zore::Command {
 		StringReader reader(command);
 		Context context(source);
 		Node* node = Traverse(&s_root, reader, context);
+
 		if (node == nullptr)
 			return source.Error(std::format("  Unknown command or invalid arguments: '{}'. Type '/help' for available commands.", command));
-		else if (!reader.Remaining().empty())
+		if (!reader.Remaining().empty())
 			return source.Error(std::format("  Unexpected input after '/{}': '{}'.", node->Path(), reader.Remaining()));
-		else if (node->m_action) {
+
+		while (node->HasArgument()) {
+			Node* next = node->m_children.back().get();
+			if (next->m_default_value.empty())
+				break;
+			context.Set(next->m_name, next->m_default_value);
+			node = next;
+		}
+
+		if (node->m_action) {
 			try {
 				node->m_action(context);
 				return true;

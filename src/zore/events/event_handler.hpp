@@ -7,7 +7,7 @@
 namespace zore::event {
 
 	template<typename EventType>
-	using Callback = std::function<bool(const EventType&)>;
+	using Callback = std::function<void(const EventType&)>;
 
 	//========================================================================
 	//	Event Handler Base
@@ -16,7 +16,7 @@ namespace zore::event {
 	class HandlerBase {
 	public:
 		virtual ~HandlerBase() = default;
-		virtual bool Execute(const event::Base& e) const = 0;
+		virtual void Execute(const event::Base& e) const = 0;
 
 	public:
 		int m_priority = 0;
@@ -31,17 +31,17 @@ namespace zore::event {
 	public:
 		explicit Handler();
 		template <typename C>
-		explicit Handler(bool(C::* func)(const E&), C* obj, int priority = 0);
+		explicit Handler(void(C::* func)(const E&), C* obj, int priority = 0);
 		explicit Handler(Callback<E> callback, int priority = 0);
 		Handler(const Handler&) = delete;
 		Handler& operator=(const Handler&) = delete;
 		~Handler() { Unregister(); }
 
 		template <typename C>
-		inline void Register(bool(C::* func)(const E&), C* obj, int priority = 0);
+		inline void Register(void(C::* func)(const E&), C* obj, int priority = 0);
 		inline void Register(Callback<E> callback, int priority = 0);
 		inline void Unregister();
-		inline bool Execute(const event::Base& e) const override;
+		inline void Execute(const event::Base& e) const override;
 
 	private:
 		Callback<E> m_callback;
@@ -62,13 +62,13 @@ namespace zore::event {
 		static inline MultiHandler& Get();
 		inline void Clear();
 		template <event::Derivative E, typename C>
-		inline void Register(bool(C::* callback)(const E&), C* obj);
+		inline void Register(void(C::* callback)(const E&), C* obj);
 		template <event::Derivative E, typename C>
-		inline void Register(bool(C::* callback)(const E&), C* obj, int priority);
+		inline void Register(void(C::* callback)(const E&), C* obj, int priority);
 		template <event::Derivative E>
-		inline void Register(bool(*callback)(const E&));
+		inline void Register(void(*callback)(const E&));
 		template <event::Derivative E>
-		inline void Register(bool(*callback)(const E&), int priority);
+		inline void Register(void(*callback)(const E&), int priority);
 
 	private:
 		std::vector<HandlerBase*> m_handlers;

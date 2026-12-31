@@ -7,13 +7,15 @@ namespace zore::Command {
 	//	Command Node
 	//========================================================================
 
-	Node::Node(std::string_view name, Node* parent, Type type, bool greedy) : m_name(name), m_parent(parent), m_type(type), m_greedy(greedy) {
+	Node::Node(std::string_view name, Node* parent, Type type, bool greedy, std::string_view default_value)
+		: m_name(name), m_parent(parent), m_type(type), m_greedy(greedy), m_default_value(default_value) {
 		ENSURE(greedy == false || type == Type::ARGUMENT, "Only argument nodes can be greedy.");
 		ENSURE(!name.empty(), "Cannot create a command node with an empty name.");
 		for (unsigned char c : name)
 			ENSURE(!(c <= 32 || c == 127 || c == '/' || c == '<' || c == '>' || c == '\'' || c == '"'), "Node names cannot contain whitespace, control characters, slashes, quotes, or angle brackets.");
 		if (parent) {
 			ENSURE(parent->m_greedy == false, "Cannot add a command node after a greedy argument.");
+			ENSURE(!default_value.empty() || parent->m_default_value.empty(), "All children with parents marking a default value, must also provide a default value.");
 			ENSURE(!(type == Type::ARGUMENT && parent->HasArgument()), "Attempted to register 2 argument nodes at the same branch: " + parent->Path());
 			uint32_t depth = 0;
 			for (Node* parent = m_parent; parent; parent = parent->m_parent) {
@@ -27,8 +29,8 @@ namespace zore::Command {
 		return *Insert(name, Type::LITERAL);
 	}
 
-	Node& Node::Argument(std::string_view name, bool greedy) {
-		return *Insert(name, Type::ARGUMENT, greedy);
+	Node& Node::Argument(std::string_view name, bool greedy, std::string_view default_value) {
+		return *Insert(name, Type::ARGUMENT, greedy, default_value);
 	}
 
 	Node& Node::Unregister(std::string_view name) {
@@ -59,20 +61,21 @@ namespace zore::Command {
 
 		return m_parent->Path() + " " + current;
 	}
-	
+
 	std::string Node::Target() const {
 		return (m_parent && m_parent->m_type == Type::ROOT) ? std::format("/{}", m_name) : m_name;
 	}
 
-	Node* Node::Insert(std::string_view name, Type type, bool greedy) {
+	Node* Node::Insert(std::string_view name, Type type, bool greedy, std::string_view default_value) {
 		Node* node = GetChild(name);
 		if (node) {
 			ENSURE(node->m_type == type, "Attempted to create a command tree with matching nodes of different type: " + std::string(name));
 			ENSURE(node->m_greedy == greedy, "Attempted to created a command tree with matching nodes of different greed: " + std::string(name));
+			ENSURE(node->m_default_value == default_value, "Attempted to create a command tree with matching nodes having different default value: " + std::string(name));
 			return node;
 		}
 		else {
-			node = new Node(name, this, type, greedy);
+			node = new Node(name, this, type, greedy, default_value);
 			if (HasArgument())
 				m_children.insert(m_children.end() - 1, zore::unique_pointer(node));
 			else

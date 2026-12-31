@@ -9,7 +9,15 @@ namespace zore::event {
 	//========================================================================
 
 	struct Base {
+	public:
 		virtual ~Base() = default;
+
+		void Consume(bool value = true) const {
+			consumed = value;
+		}
+
+	public:
+		mutable bool consumed = false;
 	};
 
 	template <typename T>

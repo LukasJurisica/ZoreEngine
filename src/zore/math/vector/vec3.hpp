@@ -12,38 +12,38 @@ namespace zm {
 	struct vec_base<T, 3> {
 	public:
 		// Constructors -------------------
-		ALWAYS_INLINE vec_base() : data() {}
+		ALWAYS_INLINE constexpr vec_base() : x(), y(), z() {}
 		template <zore::numeric U>
-		ALWAYS_INLINE vec_base(U s) : data(static_cast<T>(s), static_cast<T>(s), static_cast<T>(s)) {}
+		ALWAYS_INLINE constexpr vec_base(U s) : vec_base(s, s, s) {}
 		template <zore::numeric U, zore::numeric V, zore::numeric W>
-		ALWAYS_INLINE vec_base(U x, V y, W z) : data(static_cast<T>(x), static_cast<T>(y), static_cast<T>(z)) {}
+		ALWAYS_INLINE constexpr vec_base(U x, V y, W z) : x(static_cast<T>(x)), y(static_cast<T>(y)), z(static_cast<T>(z)) {}
 		template <zore::numeric U, zore::numeric V>
-		ALWAYS_INLINE vec_base(U x, const vec_base<V, 2>& yz) : data(static_cast<T>(x), static_cast<T>(yz[0]), static_cast<T>(yz[1])) {}
+		ALWAYS_INLINE constexpr vec_base(U x, const vec_base<V, 2>& yz) : vec_base(x, yz.x, yz.y) {}
 		template <zore::numeric U, zore::numeric V>
-		ALWAYS_INLINE vec_base(const vec_base<U, 2>& xy, V z) : data(static_cast<T>(xy[0]), static_cast<T>(xy[1]), static_cast<T>(z)) {}
+		ALWAYS_INLINE constexpr vec_base(const vec_base<U, 2>& xy, V z) : vec_base(xy.x, xy.y, z) {}
 		template <zore::numeric U>
-		ALWAYS_INLINE vec_base(const vec_base<U, 3>& v) : data(static_cast<T>(v.data[0]), static_cast<T>(v.data[1]), static_cast<T>(v.data[2])) {}
+		ALWAYS_INLINE constexpr vec_base(const vec_base<U, 3>& v) : vec_base(v.x, v.y, v.z) {}
 
 	public:
 		// Comparison ---------------------
-		ALWAYS_INLINE bool operator== (const vec_base& v) const { return (x == v.x && y == v.y && z == v.z); }
-		ALWAYS_INLINE bool operator!= (const vec_base& v) const { return (x != v.x || y != v.y || z != v.z); }
+		ALWAYS_INLINE constexpr bool operator== (const vec_base& v) const { return (x == v.x && y == v.y && z == v.z); }
+		ALWAYS_INLINE constexpr bool operator!= (const vec_base& v) const { return (x != v.x || y != v.y || z != v.z); }
 		// Bit Operations -----------------
 		ALWAYS_INLINE vec_base  operator>> (T s) const requires std::integral<T> { return { x >> s, y >> s, z >> s }; }
 		ALWAYS_INLINE vec_base& operator>>=(T s)       requires std::integral<T> { x >>= s; y >>= s; z >>= s; return *this; }
 		ALWAYS_INLINE vec_base  operator<< (T s) const requires std::integral<T> { return { x << s, y << s, z << s }; }
 		ALWAYS_INLINE vec_base& operator<<=(T s)       requires std::integral<T> { x <<= s; y <<= s; z <<= s; return *this; }
 		// Arithmetic ---------------------
-		ALWAYS_INLINE vec_base  operator+  () const { return *this; }
-		ALWAYS_INLINE vec_base  operator+  (const vec_base& v) const { return { x + v.x, y + v.y, z + v.z }; }
-		ALWAYS_INLINE vec_base& operator+= (const vec_base& v) { x += v.x; y += v.y; z += v.z; return *this; }
-		ALWAYS_INLINE vec_base  operator-  () const { return { -x, -y, -z }; }
-		ALWAYS_INLINE vec_base  operator-  (const vec_base& v) const { return { x - v.x, y - v.y, z - v.z }; }
-		ALWAYS_INLINE vec_base& operator-= (const vec_base& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
-		ALWAYS_INLINE vec_base  operator*  (const vec_base& v) const { return { x * v.x, y * v.y, z * v.z }; }
-		ALWAYS_INLINE vec_base& operator*= (const vec_base& v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
-		ALWAYS_INLINE vec_base  operator/  (const vec_base& v) const { return { x / v.x, y / v.y, z / v.z }; }
-		ALWAYS_INLINE vec_base& operator/= (const vec_base& v) { x /= v.x; y /= v.y; z /= v.z; return *this; }
+		ALWAYS_INLINE constexpr vec_base  operator+  () const { return *this; }
+		ALWAYS_INLINE constexpr vec_base  operator+  (const vec_base& v) const { return { x + v.x, y + v.y, z + v.z }; }
+		ALWAYS_INLINE constexpr vec_base& operator+= (const vec_base& v) { x += v.x; y += v.y; z += v.z; return *this; }
+		ALWAYS_INLINE constexpr vec_base  operator-  () const { return { -x, -y, -z }; }
+		ALWAYS_INLINE constexpr vec_base  operator-  (const vec_base& v) const { return { x - v.x, y - v.y, z - v.z }; }
+		ALWAYS_INLINE constexpr vec_base& operator-= (const vec_base& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
+		ALWAYS_INLINE constexpr vec_base  operator*  (const vec_base& v) const { return { x * v.x, y * v.y, z * v.z }; }
+		ALWAYS_INLINE constexpr vec_base& operator*= (const vec_base& v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
+		ALWAYS_INLINE constexpr vec_base  operator/  (const vec_base& v) const { return { x / v.x, y / v.y, z / v.z }; }
+		ALWAYS_INLINE constexpr vec_base& operator/= (const vec_base& v) { x /= v.x; y /= v.y; z /= v.z; return *this; }
 		// Other --------------------------
 		ALWAYS_INLINE       T& operator[](int index) { return data[index]; }
 		ALWAYS_INLINE const T& operator[](int index) const { return data[index]; }

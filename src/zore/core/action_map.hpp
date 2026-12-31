@@ -37,12 +37,12 @@ namespace zore {
 		void Clear(Source source, uint32_t code, bool on_start, bool on_stop);
 		void SetActive(bool value);
 
-		bool OnButtonPress(const ButtonPressedEvent& e);
-		bool OnButtonRelease(const ButtonReleasedEvent& e);
-		bool OnKeyPress(const KeyPressedEvent& e);
-		bool OnKeyRelease(const KeyReleasedEvent& e);
-		bool OnMousePress(const MousePressedEvent& e);
-		bool OnMouseRelease(const MouseReleasedEvent& e);
+		void OnButtonPress(const ButtonPressedEvent& e);
+		void OnButtonRelease(const ButtonReleasedEvent& e);
+		void OnKeyPress(const KeyPressedEvent& e);
+		void OnKeyRelease(const KeyReleasedEvent& e);
+		void OnMousePress(const MousePressedEvent& e);
+		void OnMouseRelease(const MouseReleasedEvent& e);
 
 	private:
 		bool HandleEvent(Source source, uint32_t code, bool start) const;

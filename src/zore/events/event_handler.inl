@@ -17,7 +17,7 @@ namespace zore::event {
 
 	template<event::Derivative E>
 	template<typename C>
-	Handler<E>::Handler(bool(C::* func)(const E&), C* obj, int priority) {
+	Handler<E>::Handler(void(C::* func)(const E&), C* obj, int priority) {
 		Register(func, obj, priority);
 	}
 
@@ -28,7 +28,7 @@ namespace zore::event {
 
 	template<event::Derivative E>
 	template<typename C>
-	void Handler<E>::Register(bool(C::* func)(const E&), C* obj, int priority) {
+	void Handler<E>::Register(void(C::* func)(const E&), C* obj, int priority) {
 		Register(std::bind(func, obj, std::placeholders::_1), priority);
 	}
 
@@ -50,8 +50,8 @@ namespace zore::event {
 	}
 
 	template<event::Derivative E>
-	inline bool Handler<E>::Execute(const event::Base& e) const {
-		return m_callback(static_cast<const E&>(e));
+	inline void Handler<E>::Execute(const event::Base& e) const {
+		m_callback(static_cast<const E&>(e));
 	}
 
 	//========================================================================
@@ -70,22 +70,22 @@ namespace zore::event {
 	}
 
 	template <event::Derivative E, typename C>
-	void MultiHandler::Register(bool(C::* callback)(const E&), C* obj) {
+	void MultiHandler::Register(void(C::* callback)(const E&), C* obj) {
 		Register(callback, obj, m_priority);
 	}
 
 	template <event::Derivative E, typename C>
-	void MultiHandler::Register(bool(C::* callback)(const E&), C* obj, int priority) {
+	void MultiHandler::Register(void(C::* callback)(const E&), C* obj, int priority) {
 		m_handlers.emplace_back(new Handler<E>(callback, obj, priority));
 	}
 
 	template <event::Derivative E>
-	void MultiHandler::Register(bool(*callback)(const E&)) {
+	void MultiHandler::Register(void(*callback)(const E&)) {
 		Register(callback, m_priority);
 	}
 
 	template <event::Derivative E>
-	void MultiHandler::Register(bool(*callback)(const E&), int priority) {
+	void MultiHandler::Register(void(*callback)(const E&), int priority) {
 		m_handlers.emplace_back(new Handler<E>(callback, priority));
 	}
 }

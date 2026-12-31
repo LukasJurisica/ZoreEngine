@@ -1,6 +1,7 @@
 #pragma once
 
 #include "zore/events/event.hpp"
+#include "zore/devices/mouse_codes.hpp"
 
 namespace zore {
 

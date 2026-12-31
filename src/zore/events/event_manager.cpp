@@ -47,9 +47,9 @@ namespace zore::event {
 		auto iter = event_handlers.find(type);
 		if (iter != event_handlers.end()) {
 			for (HandlerBase* handler : iter->second) {
-				if (handler->Execute(event)) {
+				handler->Execute(event);
+				if (event.consumed)
 					break;
-				}
 			}
 		}
 	}

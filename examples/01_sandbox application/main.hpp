@@ -18,7 +18,7 @@ namespace zore {
 		void CreateSimpleUI();
 		void ReloadShaders(ActionMap::Key);
 
-		bool OnWindowResize(const WindowResizedEvent& e);
+		void OnWindowResize(const WindowResizedEvent& e);
 
 	private:
 		Camera2D m_camera;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "zore/events/event.hpp"
+#include "zore/devices/key_codes.hpp"
 
 namespace zore {
 

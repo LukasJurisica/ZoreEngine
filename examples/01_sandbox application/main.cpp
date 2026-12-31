@@ -136,11 +136,10 @@ void DemoApplication::CreateSimpleUI() {
 		});
 }
 
-bool DemoApplication::OnWindowResize(const WindowResizedEvent& e) {
+void DemoApplication::OnWindowResize(const WindowResizedEvent& e) {
 	m_camera.SetHeight(static_cast<float>(e.height));
 	m_camera.SetAspectRatio(e.aspect_ratio);
 	m_camera.SetPosition({ e.width >> 1, e.height >> 1 });
-	return false;
 }
 
 Application* Application::Create() {

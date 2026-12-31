@@ -30,6 +30,14 @@ namespace zore::Command {
 			return ArgumentParser<T>::Parse(iter->second);
 		}
 
+		template <Parsable T>
+		T Get(std::string_view key, T default_value) const {
+			auto iter = m_values.find(key);
+			if (iter == m_values.end())
+				return default_value;
+			return ArgumentParser<T>::Parse(iter->second);
+		}
+
 		bool Has(std::string_view key) const {
 			return m_values.contains(key);
 		}
